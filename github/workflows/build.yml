@@ -1,0 +1,20 @@
+name: APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: |
+          unzip -o Notes.zip -d src
+          cd src && gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Notes.apk
+      - run: gh release create v${{ github.run_number }} Notes.apk --title "Notes ${{ github.run_number }}" --notes "Notes APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
